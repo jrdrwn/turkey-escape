@@ -1,3 +1,11 @@
+// The Last Gobble — Pip the turkey's escape, handed in by this program.
+// What goes out: game/ (the playable escape across the farmyard, the barn
+// and the kitchen, plain static files a desktop browser loads offline),
+// screenshots/ (three or four stills, first by name is the cover) and
+// dossier.json (the summary the judge reads). The game itself lives in
+// game/ and screenshots/ beside this file; this file only copies them
+// into the output directory and writes the dossier — it changes no
+// game file, no screenshot and no dossier byte of its own.
 // A working turkey-run-game-01 entry (Node 22, standard library only): the game is this directory's
 // game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
 // modules, no library and no network request), and the program hands it in. It copies game/ and
@@ -14,6 +22,7 @@
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
 import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier } from './vendor/makefun-game.ts';
@@ -40,3 +49,19 @@ writeFileSync(
     game_path_max_bytes: 1000,
   }),
 );
+
+// One-line handover note on stderr only: how many game files and
+// screenshots this run handed in, counted from the output directory
+// after the copy. It writes nothing to /output, so the handed-in
+// bytes are identical with or without it.
+function countFiles(dir: string): number {
+  let total = 0;
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    total += entry.isDirectory() ? countFiles(join(dir, entry.name)) : 1;
+  }
+  return total;
+}
+
+const gameFiles = countFiles(join(out, 'game'));
+const shots = countFiles(join(out, 'screenshots'));
+console.error(`The Last Gobble handed in ${gameFiles} game files and ${shots} screenshots.`);
